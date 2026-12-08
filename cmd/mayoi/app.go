@@ -419,6 +419,8 @@ type app struct {
 	github     githubPanel
 	prompt     *prompt
 	confirm    *confirm
+	// ai is the conversation the Ask AI sidebar holds.
+	ai *aiChat
 	asks       []*confirm // the questions asked in the background, waiting their turn
 	signin     *signin
 	diagram    *diagramOverlay // a preview's diagram shown over the window

@@ -338,6 +338,11 @@ func (a *app) editorView(c *ui.Context, d *editor) {
 				// A plugin's commands first, then the area's own Cut, Copy,
 				// Paste and Select All, which ContextMenu would otherwise hide.
 				a.pluginMenuItems(m, "editor/context", d.path, a.pluginContext("editor/context", d.document))
+				if m.Item(locales.AskAI()).Chosen() {
+					snap := d.buf.Snapshot()
+					from, to := min(d.sel[0], d.sel[1]), max(d.sel[0], d.sel[1])
+					a.askAI(d, snap.Slice(from, min(to, snap.Len())))
+				}
 				m.EditItems()
 				a.compareMenu(m, d)
 			})

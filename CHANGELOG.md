@@ -5,6 +5,7 @@ needs a `## <version>` section here, or its build fails.
 
 ## Unreleased
 
+- **Ask AI**: select code, right-click **Ask AI**, and a sidebar asks a model about it, streaming the answer as Markdown with its reasoning, a Stop button and what is left of the allowance. The AI can read, write and edit files and run commands, in the workspace and asking first unless **AI Full Access** is on. It asks any OpenAI-compatible endpoint, as a local gateway, set by **AI Base URL**, **AI API Key** and **AI Model**.
 - Ctrl+wheel and a pinch over the editor zoom the code's font, and only it: a notch of the wheel steps it 10%, as ArcMD does.
 - Zooming the code's font out keeps the editor's scroll bar at the right of the view, rather than letting it drift.
 - **View → Toggle Live Preview / Reading View** switches a Markdown tab between Live Preview and the Reading view; bind `view.toggleLiveReading` in `keybindings.json` to give it a shortcut.

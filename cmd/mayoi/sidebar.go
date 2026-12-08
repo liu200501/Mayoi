@@ -32,13 +32,15 @@ func (a *app) sidebar(c *ui.Context) {
 		view = ""
 	}
 	scm, search, sessions, github := view == "git", view == "search", view == "sessions", view == "github"
+	ai := view == "ai"
 	ghSwitch := a.root != "" && (github || a.hasGitHub())
 	pluginView := a.root != "" && a.pluginSidebarView() != ""
 	sb.Children(func() {
 		ui.Row(c).Height(34).Padding(0, 6, 0, 8).Gap(2).AlignItems(ui.Center).Children(func() {
 			if a.root != "" {
-				a.sidebarSwitch(c, iconFiles, a.withKey(locales.SidebarExplorer(), "view.explorer"), !scm && !search && !sessions && !github && !pluginView, 0, a.showExplorer)
+				a.sidebarSwitch(c, iconFiles, a.withKey(locales.SidebarExplorer(), "view.explorer"), !scm && !search && !sessions && !github && !ai && !pluginView, 0, a.showExplorer)
 				a.sidebarSwitch(c, iconSearch, a.withKey(locales.SidebarSearch(), "edit.findInFiles"), search, 0, func() { a.showSearch(false) })
+				a.sidebarSwitch(c, iconSparkles, a.withKey(locales.SidebarAI(), "view.ai"), ai, 0, a.showAI)
 				a.sidebarSwitch(c, iconBranch, a.withKey(locales.SidebarScm(), "view.scm"), scm, a.changeCount(), a.showSourceControl)
 				if ghSwitch {
 					a.sidebarSwitch(c, iconGitHub, a.withKey(locales.SidebarGitHub(), "view.github"), github, a.githubCount(), a.showGitHub)
@@ -122,6 +124,10 @@ func (a *app) sidebar(c *ui.Context) {
 			}
 			if sessions {
 				a.sessionsView(c)
+				return
+			}
+			if ai {
+				a.aiSidebar(c)
 				return
 			}
 			if github {

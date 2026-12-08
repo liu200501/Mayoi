@@ -120,6 +120,11 @@ takes its default.
 | `prDeleteBranch`        | `false`       | `true`, `false`                                             | **Merge** in a pull request's tab             |
 | `syncIgnored`           | none          | Keys, `"settings.json"`, `"keybindings.json"`               | The [settings sync](#settings-sync) panel      |
 | `aiModel`               | `""`          | `""` (`deepseek-flash`), or a model of the AI gateway       | Only this file                                 |
+| `aiBaseURL`             | `""`          | `""` (Mayoi's own), or an OpenAI-compatible root, as `http://127.0.0.1:3425/v1` | Only this file                |
+| `aiAPIKey`              | `""`          | The key `aiBaseURL` asks with, as `"magpie"`                | Only this file                                 |
+| `aiTemperature`         | `0`           | `0` (the model's own) up to `2`                             | Only this file                                 |
+| `aiFullAccess`          | `false`       | `false` (stay in the workspace, ask before each change), `true` (no asking) | Only this file                |
+| `aiInputLines`          | `6`           | `1` to `20`, the lines the Ask AI box grows to              | Only this file                                 |
 | `aiSecretFiles`         | none          | Patterns of files AI commit messages send by name only      | Only this file                                 |
 | `crashReports`          | `""`          | `""` (ask), `"always"`, `"never"`                           | **Don't ask again** when Mayoi asks           |
 | `restoreWindows`        | `""`          | `""` (every window as you left it), `"none"` (the welcome page) | **Settings → General**                    |

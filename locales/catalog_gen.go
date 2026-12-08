@@ -96,6 +96,36 @@ func (msgs Messages) AgentContextRemove() string {
 	return Catalog.Format(msgs.locale, "agentContextRemove", nil)
 }
 
+// AskAI says "Ask AI"
+// in the language the app shows.
+func AskAI() string { return In(i18n.Locale()).AskAI() }
+
+// AskAI says "Ask AI"
+// in the language of msgs.
+func (msgs Messages) AskAI() string {
+	return Catalog.Format(msgs.locale, "askAI", nil)
+}
+
+// AITokens says "%d tokens"
+// in the language the app shows.
+func AITokens(n int) string { return In(i18n.Locale()).AITokens(n) }
+
+// AITokens says "%d tokens"
+// in the language of msgs.
+func (msgs Messages) AITokens(n int) string {
+	return Catalog.Format(msgs.locale, "aiTokens", map[string]any{"d": n})
+}
+
+// AIRemaining says "%s: %d%% left"
+// in the language the app shows.
+func AIRemaining(name string, n int) string { return In(i18n.Locale()).AIRemaining(name, n) }
+
+// AIRemaining says "%s: %d%% left"
+// in the language of msgs.
+func (msgs Messages) AIRemaining(name string, n int) string {
+	return Catalog.Format(msgs.locale, "aiRemaining", map[string]any{"s": name, "d": n})
+}
+
 // CmdGitShowPullRequestChecks says "Show Pull Request Checks…"
 // in the language the app shows.
 func CmdGitShowPullRequestChecks() string { return In(i18n.Locale()).CmdGitShowPullRequestChecks() }
@@ -13000,6 +13030,36 @@ func (msgs Messages) SidebarScm() string {
 	return Catalog.Format(msgs.locale, "sidebarScm", nil)
 }
 
+// SidebarAI says "Ask AI"
+// in the language the app shows.
+func SidebarAI() string { return In(i18n.Locale()).SidebarAI() }
+
+// SidebarAI says "Ask AI"
+// in the language of msgs.
+func (msgs Messages) SidebarAI() string {
+	return Catalog.Format(msgs.locale, "sidebarAI", nil)
+}
+
+// AIStop says "Stop"
+// in the language the app shows.
+func AIStop() string { return In(i18n.Locale()).AIStop() }
+
+// AIStop says "Stop"
+// in the language of msgs.
+func (msgs Messages) AIStop() string {
+	return Catalog.Format(msgs.locale, "aiStop", nil)
+}
+
+// AIThinking says "Thinking"
+// in the language the app shows.
+func AIThinking() string { return In(i18n.Locale()).AIThinking() }
+
+// AIThinking says "Thinking"
+// in the language of msgs.
+func (msgs Messages) AIThinking() string {
+	return Catalog.Format(msgs.locale, "aiThinking", nil)
+}
+
 // SidebarSearch says "Search"
 // in the language the app shows.
 func SidebarSearch() string { return In(i18n.Locale()).SidebarSearch() }
@@ -16724,6 +16784,106 @@ func PrefDescAiModel() string { return In(i18n.Locale()).PrefDescAiModel() }
 // in the language of msgs.
 func (msgs Messages) PrefDescAiModel() string {
 	return Catalog.Format(msgs.locale, "prefDescAiModel", nil)
+}
+
+// PrefTitleAiBaseURL says "AI Base URL"
+// in the language the app shows.
+func PrefTitleAiBaseURL() string { return In(i18n.Locale()).PrefTitleAiBaseURL() }
+
+// PrefTitleAiBaseURL says "AI Base URL"
+// in the language of msgs.
+func (msgs Messages) PrefTitleAiBaseURL() string {
+	return Catalog.Format(msgs.locale, "prefTitleAiBaseURL", nil)
+}
+
+// PrefDescAiBaseURL says "The root of an OpenAI-compatible API."
+// in the language the app shows.
+func PrefDescAiBaseURL() string { return In(i18n.Locale()).PrefDescAiBaseURL() }
+
+// PrefDescAiBaseURL says "The root of an OpenAI-compatible API."
+// in the language of msgs.
+func (msgs Messages) PrefDescAiBaseURL() string {
+	return Catalog.Format(msgs.locale, "prefDescAiBaseURL", nil)
+}
+
+// PrefTitleAiAPIKey says "AI API Key"
+// in the language the app shows.
+func PrefTitleAiAPIKey() string { return In(i18n.Locale()).PrefTitleAiAPIKey() }
+
+// PrefTitleAiAPIKey says "AI API Key"
+// in the language of msgs.
+func (msgs Messages) PrefTitleAiAPIKey() string {
+	return Catalog.Format(msgs.locale, "prefTitleAiAPIKey", nil)
+}
+
+// PrefDescAiAPIKey says "The key the API above asks with."
+// in the language the app shows.
+func PrefDescAiAPIKey() string { return In(i18n.Locale()).PrefDescAiAPIKey() }
+
+// PrefDescAiAPIKey says "The key the API above asks with."
+// in the language of msgs.
+func (msgs Messages) PrefDescAiAPIKey() string {
+	return Catalog.Format(msgs.locale, "prefDescAiAPIKey", nil)
+}
+
+// PrefTitleAiTemperature says "AI Temperature"
+// in the language the app shows.
+func PrefTitleAiTemperature() string { return In(i18n.Locale()).PrefTitleAiTemperature() }
+
+// PrefTitleAiTemperature says "AI Temperature"
+// in the language of msgs.
+func (msgs Messages) PrefTitleAiTemperature() string {
+	return Catalog.Format(msgs.locale, "prefTitleAiTemperature", nil)
+}
+
+// PrefDescAiTemperature says "How much the answers vary."
+// in the language the app shows.
+func PrefDescAiTemperature() string { return In(i18n.Locale()).PrefDescAiTemperature() }
+
+// PrefDescAiTemperature says "How much the answers vary."
+// in the language of msgs.
+func (msgs Messages) PrefDescAiTemperature() string {
+	return Catalog.Format(msgs.locale, "prefDescAiTemperature", nil)
+}
+
+// PrefTitleAiFullAccess says "AI Full Access"
+// in the language the app shows.
+func PrefTitleAiFullAccess() string { return In(i18n.Locale()).PrefTitleAiFullAccess() }
+
+// PrefTitleAiFullAccess says "AI Full Access"
+// in the language of msgs.
+func (msgs Messages) PrefTitleAiFullAccess() string {
+	return Catalog.Format(msgs.locale, "prefTitleAiFullAccess", nil)
+}
+
+// PrefDescAiFullAccess says "The AI changes files and runs commands without asking."
+// in the language the app shows.
+func PrefDescAiFullAccess() string { return In(i18n.Locale()).PrefDescAiFullAccess() }
+
+// PrefDescAiFullAccess says "The AI changes files and runs commands without asking."
+// in the language of msgs.
+func (msgs Messages) PrefDescAiFullAccess() string {
+	return Catalog.Format(msgs.locale, "prefDescAiFullAccess", nil)
+}
+
+// PrefTitleAiInputLines says "AI Input Lines"
+// in the language the app shows.
+func PrefTitleAiInputLines() string { return In(i18n.Locale()).PrefTitleAiInputLines() }
+
+// PrefTitleAiInputLines says "AI Input Lines"
+// in the language of msgs.
+func (msgs Messages) PrefTitleAiInputLines() string {
+	return Catalog.Format(msgs.locale, "prefTitleAiInputLines", nil)
+}
+
+// PrefDescAiInputLines says "How many lines the Ask AI box grows to."
+// in the language the app shows.
+func PrefDescAiInputLines() string { return In(i18n.Locale()).PrefDescAiInputLines() }
+
+// PrefDescAiInputLines says "How many lines the Ask AI box grows to."
+// in the language of msgs.
+func (msgs Messages) PrefDescAiInputLines() string {
+	return Catalog.Format(msgs.locale, "prefDescAiInputLines", nil)
 }
 
 // PrefTitleAiSecretFiles says "Secret Files for AI"

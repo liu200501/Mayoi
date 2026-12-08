@@ -326,8 +326,25 @@ type Prefs struct {
 	// for the one the system's languages prefer.
 	Locale string `json:"locale,omitempty"`
 	// AIModel is the model of Mon's AI gateway that writes commit
-	// messages, "" for Mayoi's choice.
+	// messages, and the one the Ask AI sidebar asks, "" for Mayoi's choice.
 	AIModel string `json:"aiModel,omitempty"`
+	// AIBaseURL is the root of the OpenAI-compatible API the Ask AI
+	// sidebar asks, as a gateway's, "" for Mon's AI gateway, which only
+	// an account signed in reaches.
+	AIBaseURL string `json:"aiBaseURL,omitempty"`
+	// AIAPIKey is the key that AIBaseURL asks with, as a gateway's
+	// "magpie", "" for none.
+	AIAPIKey string `json:"aiAPIKey,omitempty"`
+	// AITemperature is how much the Ask AI sidebar's answers vary: 0 for
+// the models' own, which is right for code.
+	AITemperature float64 `json:"aiTemperature,omitempty"`
+	// AIFullAccess lets the AI change files and run commands without
+	// asking first, "true"; "false" keeps it in the workspace and asks
+	// before each change.
+	AIFullAccess bool `json:"aiFullAccess,omitempty"`
+	// AIInputLines is how many lines the Ask AI sidebar's question box
+	// grows to, 0 for six.
+	AIInputLines int `json:"aiInputLines,omitempty"`
 	// AISecretFiles are patterns of files whose lines a commit message's
 	// AI never sees, after Mayoi's own: a name, or the end of a path with
 	// "/", its start with "/" first, "**" for any folders, "/" last for a
