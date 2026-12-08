@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"math"
+	"strconv"
 	"strings"
 	"time"
 
@@ -278,7 +279,7 @@ func (a *app) aiQuotaLine(c *ui.Context) {
 	p := a.pal
 	var spans []ui.Span
 	if ch.tokens > 0 {
-		spans = append(spans, ui.Span{Text: locales.AiTokens(ch.tokens)})
+		spans = append(spans, ui.Span{Text: locales.AiTokens(strconv.Itoa(ch.tokens))})
 	}
 	if q := ch.quota; q != nil {
 		if len(spans) > 0 {
@@ -289,7 +290,7 @@ func (a *app) aiQuotaLine(c *ui.Context) {
 			spans = append(spans, ui.Span{Text: q.err, Color: p.dangerFg})
 		default:
 			// What is left, as the percent magpie counts windows by.
-			spans = append(spans, ui.Span{Text: locales.AiRemaining(q.provider, int(math.Round(q.remaining)))})
+			spans = append(spans, ui.Span{Text: locales.AiRemaining(q.provider, strconv.Itoa(int(math.Round(q.remaining))))})
 		}
 	}
 	if len(spans) == 0 {
