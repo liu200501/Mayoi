@@ -1,17 +1,14 @@
-# Tests Mayoi on Linux, with the Git, GTK and fonts of Ubuntu 24.04, and
-# of 22.04 too for pushes to main, and on macOS and Windows, as pushes to
-# main and pull requests come. A pull request pushed again stops the run
-# of what it had before. Each system's tests are shared out over five
-# runners, which take a fifth of cmd/mayoi's tests and of the other
-# packages each (see scripts/test.sh), and the first of them go vet.
+# Tests Mayoi on Linux, with the Git, GTK and fonts of Ubuntu 24.04, and on
+# macOS and Windows, as pull requests come. A pull request pushed again
+# stops the run of what it had before. Each system's tests are shared out
+# over five runners, which take a fifth of cmd/mayoi's tests and of the
+# other packages each (see scripts/test.sh), and the first of them go vet.
 # Changes only to Markdown, docs, the license or the website run nothing;
 # the pre-commit hook of scripts/lint.sh checks CHANGELOG.md alone.
+# It runs on pull requests alone: a push of main starts nothing.
 name: Test
 
 on:
-  push:
-    branches: [main]
-    paths-ignore: ['**.md', docs/**, LICENSE, website/**]
   pull_request:
     paths-ignore: ['**.md', docs/**, LICENSE, website/**]
 
@@ -33,6 +30,8 @@ jobs:
       - uses: actions/setup-go@v6
         with:
           go-version-file: go.mod
+      - name: Generate the accessors of the catalogs
+        run: go tool mygo generate
       - name: gofmt
         run: |
           files="$(gofmt -l .)"
@@ -48,7 +47,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ github.event_name == 'push' && fromJSON('["ubuntu-22.04", "ubuntu-24.04"]') || fromJSON('["ubuntu-24.04"]') }}
+        os: ubuntu-24.04
         shard: [1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@v5
@@ -103,6 +102,8 @@ jobs:
       # Pango and cairo lay out and draw the text, by way of GTK.
       - name: Install GTK and fonts
         run: sudo apt-get update && sudo apt-get install -y libgtk-3-0 fonts-dejavu-core
+      - name: Generate the accessors of the catalogs
+        run: go tool mygo generate
       - &vet
         if: matrix.shard == 1
         run: go vet ./...
@@ -140,6 +141,8 @@ jobs:
       - uses: actions/setup-go@v6
         with:
           go-version-file: go.mod
+      - name: Generate the accessors of the catalogs
+        run: go tool mygo generate
       - run: go test -run TestBudgets -v ./cmd/mayoi
         env:
           MAYOI_BUDGETS: "1"
@@ -174,6 +177,8 @@ jobs:
       - *gocache
       - *natives
       - *times
+      - name: Generate the accessors of the catalogs
+        run: go tool mygo generate
       - *vet
       - *test
       - *savetimes

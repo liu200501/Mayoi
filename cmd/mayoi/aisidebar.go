@@ -247,7 +247,7 @@ func (a *app) aiSidebar(c *ui.Context) {
 	if w := ch.writing; w != nil {
 		ui.Row(c).Height(38).Padding(0, 8, 0, 8).Gap(6).AlignItems(ui.Center).Children(func() {
 			ui.Text(c, "Answering…").FontSize(12).TextColor(p.faint).SingleLine().Grow(1)
-			if ui.Button(c, locales.AIStop()).Clicked() {
+			if ui.Button(c, locales.AiStop()).Clicked() {
 				a.stopAIBecause(ch)
 			}
 		})
@@ -278,7 +278,7 @@ func (a *app) aiQuotaLine(c *ui.Context) {
 	p := a.pal
 	var spans []ui.Span
 	if ch.tokens > 0 {
-		spans = append(spans, ui.Span{Text: locales.AITokens(ch.tokens)})
+		spans = append(spans, ui.Span{Text: locales.AiTokens(ch.tokens)})
 	}
 	if q := ch.quota; q != nil {
 		if len(spans) > 0 {
@@ -289,7 +289,7 @@ func (a *app) aiQuotaLine(c *ui.Context) {
 			spans = append(spans, ui.Span{Text: q.err, Color: p.dangerFg})
 		default:
 			// What is left, as the percent magpie counts windows by.
-			spans = append(spans, ui.Span{Text: locales.AIRemaining(q.provider, int(math.Round(q.remaining)))})
+			spans = append(spans, ui.Span{Text: locales.AiRemaining(q.provider, int(math.Round(q.remaining)))})
 		}
 	}
 	if len(spans) == 0 {
@@ -343,7 +343,7 @@ func aiTurn(c *ui.Context, a *app, m aiChatMessage) {
 			// note, and stays under the answer once it comes.
 			if !right && strings.TrimSpace(m.Thinking) != "" {
 				ui.Column(c).Gap(2).Children(func() {
-					ui.Text(c, locales.AIThinking()).FontSize(10).TextColor(p.faint).SingleLine()
+					ui.Text(c, locales.AiThinking()).FontSize(10).TextColor(p.faint).SingleLine()
 					ui.Text(c, strings.TrimSpace(m.Thinking)).FontSize(11).TextColor(p.faint.Alpha(0.85)).ClipX()
 				})
 			}
