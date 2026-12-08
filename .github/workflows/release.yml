@@ -1,11 +1,20 @@
-# Builds Mayoi for macOS, Windows and Linux when a v* tag is pushed
-# (scripts/bump.sh pushes one), uploads the apps and their signed updates to
-# the release of the tag, and publishes it, which installed apps update to.
+# Builds Mayoi for Windows (amd64) by hand, packs the build folder into a zip,
+# and uploads it to the release of a tag. It runs only when started by hand
+# (Actions → Release → Run workflow, or `gh workflow run release.yml`), never
+# on a push: a push changes nothing until someone asks for a build.
+#
+# The tag is what you type in the form; left empty, it is v<version> from
+# mygo.json. The release is created if it does not exist (the tag is made at
+# the commit built), the zip is uploaded to it, and it is published last.
 name: Release
 
 on:
-  push:
-    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag of the release, such as v0.23.11. Empty uses v<version> from mygo.json."
+        required: false
+        default: ""
 
 permissions:
   contents: write # the release, and the uploads to it
@@ -13,190 +22,56 @@ permissions:
 concurrency: release
 
 jobs:
-  draft-release:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-      - name: Check the tag against mygo.json and CHANGELOG.md
-        run: |
-          version="$(jq -r .version mygo.json)"
-          test "$GITHUB_REF_NAME" = "v$version" || { echo "::error::tag $GITHUB_REF_NAME, but mygo.json has $version"; exit 1; }
-          grep -q "^## $version\$" CHANGELOG.md || { echo "::error::CHANGELOG.md has no ## $version section"; exit 1; }
-      # The notes of the release are the version's section of CHANGELOG.md.
-      - name: Create the draft release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if ! gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
-            scripts/release-notes.sh "${GITHUB_REF_NAME#v}" > "$RUNNER_TEMP/notes.md"
-            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
-              --draft --verify-tag --title "Mayoi ${GITHUB_REF_NAME#v}" --notes-file "$RUNNER_TEMP/notes.md"
-          fi
-
   build:
-    needs: draft-release
-    name: ${{ matrix.name }}
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { name: macOS, os: macos-latest, platform: "darwin/arm64,darwin/amd64" }
-          - { name: Windows, os: ubuntu-latest, platform: "windows/amd64,windows/arm64" }
-          - { name: Linux, os: ubuntu-latest, platform: "linux/amd64,linux/arm64" }
+    name: Windows (amd64)
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-go@v6
         with:
           go-version-file: go.mod
-      - name: Install NSIS, for the Windows installers
-        if: matrix.name == 'Windows'
-        # Tries again, as the runner's mirrors at times fail to resolve.
+      - name: Resolve the tag
+        id: tag
+        shell: bash
         run: |
-          for i in 1 2 3; do
-            sudo apt-get -o Acquire::Retries=3 update && sudo apt-get -o Acquire::Retries=3 install -y nsis && exit 0
-            sleep 15
-          done
-          exit 1
-      # mygo.json signs ad hoc, so that builds on any Mac work; releases sign
-      # with the Developer ID and are notarized.
-      - name: Import the certificate and the notary credentials
-        if: runner.os == 'macOS'
-        env:
-          MACOS_CERTIFICATE: ${{ secrets.MACOS_CERTIFICATE }}
-          MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
-          APPLE_ID: ${{ secrets.APPLE_ID }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-          APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
-        run: |
-          keychain="$RUNNER_TEMP/signing.keychain-db"
-          password="$(openssl rand -base64 24)"
-          security create-keychain -p "$password" "$keychain"
-          security set-keychain-settings -lut 21600 "$keychain"
-          security unlock-keychain -p "$password" "$keychain"
-          echo "$MACOS_CERTIFICATE" | base64 --decode > "$RUNNER_TEMP/certificate.p12"
-          security import "$RUNNER_TEMP/certificate.p12" -k "$keychain" \
-            -P "$MACOS_CERTIFICATE_PASSWORD" -T /usr/bin/codesign
-          rm "$RUNNER_TEMP/certificate.p12"
-          curl -fsSL -o "$RUNNER_TEMP/DeveloperIDG2CA.cer" https://www.apple.com/certificateauthority/DeveloperIDG2CA.cer
-          security import "$RUNNER_TEMP/DeveloperIDG2CA.cer" -k "$keychain" || true
-          security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$keychain" > /dev/null
-          security list-keychains -d user -s "$keychain" login.keychain
-          xcrun notarytool store-credentials notary --keychain "$keychain" \
-            --apple-id "$APPLE_ID" --team-id "$APPLE_TEAM_ID" --password "$APPLE_APP_PASSWORD"
-          identity="$(security find-identity -v -p codesigning "$keychain" | sed -n 's/.*"\(Developer ID Application: .*\)"/\1/p' | head -1)"
-          test -n "$identity" || { echo "::error::no Developer ID Application identity in MACOS_CERTIFICATE"; exit 1; }
-          jq --arg identity "$identity" --arg keychain "$keychain" \
-            '.macos.signingIdentity = $identity | .macos.notarize = {keychainProfile: "notary", keychain: $keychain}' \
-            mygo.json > "$RUNNER_TEMP/mygo.json"
-          mv "$RUNNER_TEMP/mygo.json" mygo.json
-      # mygo build only warns when it cannot sign the updates, and a release
-      # without them is one installed apps never see.
-      - name: Check the update signing key
-        env:
-          MYGO_UPDATER_PRIVATE_KEY: ${{ secrets.MYGO_UPDATER_PRIVATE_KEY }}
-        run: test -n "$MYGO_UPDATER_PRIVATE_KEY" || { echo "::error::MYGO_UPDATER_PRIVATE_KEY is not set"; exit 1; }
-      # Each build writes a SHA256SUMS of its files, which the upload job
-      # merges: builds that each uploaded their own, as mygo build -upload
-      # does, raced to replace the release's, losing lines or failing.
-      - name: Build
-        env:
-          GH_TOKEN: ${{ github.token }} # finds the published versions that delta updates start from
-          MYGO_UPDATER_PRIVATE_KEY: ${{ secrets.MYGO_UPDATER_PRIVATE_KEY }}
-        run: go tool mygo build -platform "${{ matrix.platform }}"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: build-${{ matrix.name }}
-          path: |
-            build/SHA256SUMS
-            build/*/*.dmg
-            build/*/*.deb
-            build/*/*.tar.gz
-            build/*/*.delta
-            build/*/*-setup-*.exe
-            build/*/install.*
-            build/*/update-*.json
-          if-no-files-found: error
-          compression-level: 0
-      - name: Remove the keychain
-        if: always() && runner.os == 'macOS'
-        run: security delete-keychain "$RUNNER_TEMP/signing.keychain-db" || true
-
-  # Uploads the files SHA256SUMS lists to the draft release, then the update
-  # manifests, so that they never point at a file that isn't there. The disk
-  # images and installers carry their architecture, so the two builds of a
-  # system keep both.
-  upload:
-    needs: build
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: build-*
-          path: dist
-      - name: Upload to the draft release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        working-directory: dist
-        run: |
-          # GitHub fails a request now and then, with a 404 or a 5xx, and one
-          # gh release upload of every file, which clobbers them in parallel,
-          # failed each try of v0.18.0. Files go up one at a time, each tried
-          # three times, and a rerun skips those the release has already.
-          have="$(gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json assets \
-            --jq '.assets[] | select(.state == "uploaded") | "\(.digest) \(.name)"')"
-          upload() {
-            local sum
-            sum="sha256:$(sha256sum "$1" | cut -d' ' -f1)"
-            if grep -qxF "$sum $(basename "$1")" <<< "$have"; then
-              echo "$1 is uploaded"
-              return
-            fi
-            for try in 1 2 3; do
-              gh release upload "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --clobber "$1" && return
-              test "$try" = 3 || sleep $((try * 15))
-            done
-            return 1
-          }
-          # A file that two builds make, as install.sh, must be the same.
-          dup="$(cat */SHA256SUMS | sort -u | awk '{print $2}' | uniq -d)"
-          test -z "$dup" || { echo "::error::the builds made different $dup"; exit 1; }
-          cat */SHA256SUMS | sort -u -k2 > SHA256SUMS
-          files=(SHA256SUMS)
-          while read -r _ name; do
-            f="$(find . -mindepth 3 -type f -name "$name" | head -1)"
-            test -n "$f" || { echo "::error::no build has $name of SHA256SUMS"; exit 1; }
-            files+=("$f")
-          done < SHA256SUMS
-          for f in "${files[@]}" */*/update-*.json; do upload "$f"; done
-
-  publish:
-    needs: upload
-    runs-on: ubuntu-latest
-    steps:
-      - name: Publish the release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft=false --latest
-
-  homebrew:
-    needs: publish
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          ref: main
-      - name: Update the Homebrew cask from the published disk images
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: sh scripts/update-homebrew.sh "${GITHUB_REF_NAME#v}"
-      - name: Commit the cask
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Casks/mayoi.rb
-          if ! git diff --cached --quiet; then
-            git commit -m "Update Homebrew cask to ${GITHUB_REF_NAME#v}"
-            git pull --rebase origin main
-            git push origin HEAD:main
+          tag="${{ inputs.tag }}"
+          if [ -z "$tag" ]; then
+            tag="v$(jq -r .version mygo.json)"
           fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "Building $tag"
+      # mygo build makes Mayoi.exe, the NSIS setup and install.ps1 in
+      # build/windows-amd64. NSIS is downloaded by mygo build on Windows.
+      - name: Build
+        run: go tool mygo build -platform windows/amd64
+      # The whole build folder, exe and resources together, becomes one zip.
+      - name: Pack the build folder into a zip
+        shell: pwsh
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP "mayoi-windows-amd64.zip"
+          Compress-Archive -Path "build/windows-amd64/*" -DestinationPath $zip -Force
+          Get-Item $zip | Format-List Name, Length
+      - name: Create the release if it is not there
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          if ! gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" --draft --title "Mayoi ${TAG#v}" --notes "Mayoi ${TAG#v}"
+          fi
+      - name: Upload the zip to the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber \
+            "$RUNNER_TEMP/mayoi-windows-amd64.zip"
+      - name: Publish the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest

@@ -11,9 +11,9 @@ name: Test
 on:
   push:
     branches: [main]
-    paths-ignore: ['**.md', docs/**, LICENSE, website/**, .github/workflows/website.yml]
+    paths-ignore: ['**.md', docs/**, LICENSE, website/**]
   pull_request:
-    paths-ignore: ['**.md', docs/**, LICENSE, website/**, .github/workflows/website.yml]
+    paths-ignore: ['**.md', docs/**, LICENSE, website/**]
 
 permissions:
   contents: read

@@ -621,10 +621,15 @@ func (a *app) editorView(c *ui.Context, d *editor) {
 		if areaY >= 0 {
 			d.vscroll.Y = areaY
 		}
+		// The area is as wide as its widest line: keep its scroll bar at
+		// the right of the view wherever it scrolls sideways. Zooming the
+		// font out narrows the content, so the offset is kept within what
+		// it can scroll this frame, or the bar would drift as the two
+		// disagree.
+		maxX := max(0, contentW-view.W)
+		d.hscroll.X = max(0, min(d.hscroll.X, maxX))
 		area.TrackScroll(&d.vscroll).
-			// The area is as wide as its widest line: keep its scroll bar
-			// at the right of the view, wherever it scrolls sideways.
-			ScrollbarInsets(barInset, max(0, d.hscroll.MaxX-d.hscroll.X)+barInset, barInset, 0)
+			ScrollbarInsets(barInset, maxX-d.hscroll.X+barInset, barInset, 0)
 		if d.focusNext {
 			d.focusNext = false
 			d.vscroll.Focus(c)

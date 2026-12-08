@@ -23,11 +23,7 @@ macOS, Python with Pillow and `pngquant`. To take one feature's shots, run
 
 ## Pull requests
 
-Describe a pull request with the headings of [the template](.github/pull_request_template.md). The PR description
-check asks for words under ELI5, What Changed, Why, Testing and AI Disclosure, and leaves the other sections to you.
-It fails without blocking the merge, says in its summary what to add, and runs again when you edit the description.
-Drafts are not checked until they are ready for review. To run its tests:
-`node --test .github/pr-description/check.test.mjs`.
+Describe a pull request with the headings of [the template](.github/pull_request_template.md).
 
 ## Releasing
 
@@ -37,27 +33,12 @@ Write the release notes under `## Unreleased` in `CHANGELOG.md`, as [AGENTS.md](
 scripts/bump.sh patch    # or minor, major, or a version such as 0.2.0
 ```
 
-It sets the version in `mygo.json`, renames `## Unreleased` to `## <version>` in `CHANGELOG.md`, commits and tags `v<version>`, and after asking pushes `main` and the tag. The
-[Release workflow](.github/workflows/release.yml) then builds macOS (arm64 and Intel, signed and notarized), Windows and
-Linux, uploads them with their signed updates, and publishes the release. Installed apps check for it every hour and
-show it in the status bar, or from **Mayoi → Check for Updates…**; the update window shows the changelog section.
+It sets the version in `mygo.json`, renames `## Unreleased` to `## <version>` in `CHANGELOG.md`, commits and tags `v<version>`, and after asking pushes `main` and the tag.
 
-The workflow needs these repository secrets:
-
-| Secret | What |
-|---|---|
-| `MYGO_UPDATER_PRIVATE_KEY` | `mygo-update.key` from `go tool mygo keygen`, whose public key is in `mygo.json` |
-| `MACOS_CERTIFICATE` | the Developer ID Application certificate and its key, as a base64 `.p12` |
-| `MACOS_CERTIFICATE_PASSWORD` | the password of the `.p12` |
-| `APPLE_ID`, `APPLE_TEAM_ID` | the Apple ID of the developer account, and its team ID |
-| `APPLE_APP_PASSWORD` | an app-specific password of the Apple ID, from account.apple.com |
-
-Local builds stay signed ad hoc; only the workflow signs with the Developer ID. Windows builds are not signed.
-
-The repository also serves as the Homebrew tap. After publishing a release, the workflow downloads both signed
-disk images, updates `Casks/mayoi.rb` with their version and SHA-256 checksums, and commits it to `main`.
-The repository must allow GitHub Actions to push to `main`. To retry an update locally, run
-`sh scripts/update-homebrew.sh <version>` and commit the changed cask.
+The [Release workflow](.github/workflows/release.yml) runs only when started by hand (Actions → Release → Run
+workflow, or `gh workflow run release.yml`), never on a push. It builds Windows (amd64), packs the build folder into
+`mayoi-windows-amd64.zip`, and uploads it to the release of the tag you type in the form, or `v<version>` from
+`mygo.json` when left empty, publishing the release last.
 
 Pull `main` after a release before running `scripts/bump.sh` again; the workflow commits the updated cask.
 Using the source repository as the tap avoids a second repository and publishing credential, but tapping

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"math"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -695,6 +696,74 @@ func home(d *editor, extend bool) {
 	d.selectRange(anchor, to, false)
 }
 
+// zoomNotch is how far Ctrl+wheel turns before the code's font steps a
+// size: a mouse wheel's notch, as ArcMD takes it.
+const zoomNotch = float32(24)
+
+// wheelZoom zooms the code's font, and only it, by Ctrl+wheel or a pinch
+// over the editor. A pinch scales the font by its ratio; a wheel turns
+// zoomNotch to step it 10% larger or smaller, as ArcMD does. Reports
+// whether it took the event.
+func (a *app) wheelZoom(d *editor, ev ui.InputEvent) bool {
+	switch ev.Kind {
+	case ui.InputZoom:
+		// A pinch: Scale 2 shows the code twice as large.
+		if ev.Scale <= 0 || ev.Scale == 1 {
+			return true
+		}
+		a.setFontSize(a.settings.FontSize * ev.Scale)
+		return true
+	case ui.InputScroll:
+		// Ctrl+wheel, and a touchpad's scroll with Ctrl held on Windows.
+		if ev.Mods&ui.Ctrl == 0 || ev.Mods&(ui.Shift|ui.Alt) != 0 {
+			return false
+		}
+		delta := -ev.DY
+		if delta == 0 {
+			delta = ev.DX
+		}
+		if delta == 0 {
+			return true
+		}
+		// A turn the other way starts over, so that a wobble does not
+		// pile up to a step.
+		if d.zoomWheelAccum != 0 && (delta > 0) != (d.zoomWheelAccum > 0) {
+			d.zoomWheelAccum = 0
+		}
+		d.zoomWheelAccum += delta
+		steps := 0
+		switch {
+		case d.zoomWheelAccum >= zoomNotch:
+			steps, d.zoomWheelAccum = 1, 0
+		case d.zoomWheelAccum <= -zoomNotch:
+			steps, d.zoomWheelAccum = -1, 0
+		}
+		if steps != 0 {
+			size := a.settings.FontSize
+			if steps > 0 {
+				a.setFontSize(size * 1.1)
+			} else {
+				a.setFontSize(size / 1.1)
+			}
+		}
+		return true
+	}
+	return false
+}
+
+// setFontSize sets the code's font size, kept within its bounds and to
+// half a point, without scaling the window's UI.
+func (a *app) setFontSize(size float32) {
+	s := a.settings
+	next := clamp(float32(math.Round(float64(size)*2))/2, 9, 28)
+	if next == s.FontSize {
+		return
+	}
+	s.FontSize = next
+	s.Changed()
+	a.host.redrawWindows()
+}
+
 // swipeSideways takes a swipe mostly sideways for the scroll state s:
 // a trackpad's sideways push moves the text sideways only, as in VS
 // Code — the text area would take the whole of it for the little it
@@ -718,6 +787,11 @@ func (a *app) swipeSideways(s *ui.ScrollState, ev ui.InputEvent) bool {
 func (a *app) editorKey(d *editor, ev ui.InputEvent) bool {
 	if ev.Kind == ui.InputPointerDown {
 		a.closeCompletion()
+	}
+	// Ctrl+wheel and a pinch over the code zoom it, and only it: the
+	// window's UI keeps its size, as the code's font does.
+	if a.wheelZoom(d, ev) {
+		return true
 	}
 	if a.swipeSideways(&d.hscroll, ev) {
 		return true

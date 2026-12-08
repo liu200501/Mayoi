@@ -3738,6 +3738,16 @@ func (msgs Messages) CmdViewToggleLivePreview() string {
 	return Catalog.Format(msgs.locale, "cmdViewToggleLivePreview", nil)
 }
 
+// CmdViewToggleLiveReading says "Toggle Live Preview / Reading View"
+// in the language the app shows.
+func CmdViewToggleLiveReading() string { return In(i18n.Locale()).CmdViewToggleLiveReading() }
+
+// CmdViewToggleLiveReading says "Toggle Live Preview / Reading View"
+// in the language of msgs.
+func (msgs Messages) CmdViewToggleLiveReading() string {
+	return Catalog.Format(msgs.locale, "cmdViewToggleLiveReading", nil)
+}
+
 // CmdViewMarkdownOpenSource says "Source"
 // in the language the app shows.
 func CmdViewMarkdownOpenSource() string { return In(i18n.Locale()).CmdViewMarkdownOpenSource() }

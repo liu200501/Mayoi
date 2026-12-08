@@ -157,6 +157,9 @@ type editor struct {
 	defProbe restProbe
 	defFound bool
 	scopes   scopeCache
+	// zoomWheelAccum is how far Ctrl+wheel has turned since the code's font
+	// last stepped a size, so that a notch of the wheel zooms it once.
+	zoomWheelAccum float32
 	// folding is the runs of lines the editor folded.
 	folding foldView
 	// win is the text of the lines around the view, of version winVersion,

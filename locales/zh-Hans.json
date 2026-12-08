@@ -332,6 +332,7 @@
   "cmdViewTogglePinTab": "切换固定标签页",
   "cmdViewTogglePreview": "切换预览",
   "cmdViewToggleLivePreview": "切换实时预览",
+  "cmdViewToggleLiveReading": "切换实时预览 / 阅读视图",
   "cmdViewMarkdownOpenSource": "源代码",
   "cmdViewMarkdownOpenLive": "实时预览",
   "cmdViewMarkdownOpenReading": "阅读视图",

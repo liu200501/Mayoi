@@ -139,8 +139,8 @@ type PluginSource struct {
 // applies as Mayoi runs: not the windows and the layout it keeps itself.
 type Prefs struct {
 	// ZoomLevel scales all window content by 1.2 to this power.
-	ZoomLevel  float32 `json:"zoomLevel"`
-	FontSize   float32 `json:"fontSize"`
+	ZoomLevel float32 `json:"zoomLevel"`
+	FontSize  float32 `json:"fontSize"`
 	FontFamily string  `json:"fontFamily"`
 	// FontWeight is how heavy the code's text is, from 100 to 900.
 	FontWeight int `json:"fontWeight"`

@@ -597,6 +597,7 @@
   "cmdViewTogglePinTab": "Toggle Pin Tab",
   "cmdViewTogglePreview": "Toggle Preview",
   "cmdViewToggleLivePreview": "Toggle Live Preview",
+  "cmdViewToggleLiveReading": "Toggle Live Preview / Reading View",
   "cmdViewMarkdownOpenSource": "Source",
   "cmdViewMarkdownOpenLive": "Live Preview",
   "cmdViewMarkdownOpenReading": "Reading View",

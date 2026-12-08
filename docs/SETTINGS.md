@@ -155,6 +155,9 @@ Changes apply to every window as you save `settings.json`, and stay after a rest
 
 These shortcuts zoom the window even when an image has focus.
 
+Ctrl+wheel (and a pinch on a touchpad) over the editor zooms the code's font, and only it: the window's UI keeps its
+size. A notch of the wheel steps the font 10% larger or smaller, and a pinch scales it by its ratio, as ArcMD does.
+
 Image zoom has no default shortcut; use `⌘` (macOS) or `Ctrl` (Windows/Linux) with the scroll wheel, or **Zoom In Image / Zoom Out Image / Reset Image Zoom** in the command palette. Editor font size has its own commands there too: **Increase / Decrease / Reset Editor Font Size**.
 
 To get the old behaviour of `⌘=` / `⌘-` / `⌘0`, bind `editor.fontZoomIn`, `editor.fontZoomOut`, `editor.fontZoomReset`, `image.zoomIn`, `image.zoomOut` or `image.zoomReset` in `keybindings.json`.
@@ -327,7 +330,9 @@ differ in width lines them up only roughly.
   as it reads, its marks showing only where the caret is, a click on a table's cell editing it in place and its menu adding rows and columns, or rendered
   in the Reading view. The buttons at the right
   of a tab's path, **⌥⌘V** and **⇧⌘V** switch a tab between them, and the choice of a tab is remembered for the
-  session. `markdownPreview: true`, which older versions wrote, reads as `"reading"`.
+  session. **Toggle Live Preview / Reading View** switches between Live Preview and the Reading view directly; it has
+  no default shortcut, so bind `view.toggleLiveReading` in `keybindings.json` to choose one. `markdownPreview: true`,
+  which older versions wrote, reads as `"reading"`.
 - **`diffHighlight`** chooses whether changed lines show word-level, character-level or line-level tinting, or
   none, which leaves the lines untinted with their marks and numbers. The highlighting changes how a diff looks;
   block actions still use the diff's changes.

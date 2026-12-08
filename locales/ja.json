@@ -332,6 +332,7 @@
   "cmdViewTogglePinTab": "タブのピン留めの切り替え",
   "cmdViewTogglePreview": "プレビューの切り替え",
   "cmdViewToggleLivePreview": "ライブプレビューの切り替え",
+  "cmdViewToggleLiveReading": "ライブプレビュー / 閲覧ビューの切り替え",
   "cmdViewMarkdownOpenSource": "ソース",
   "cmdViewMarkdownOpenLive": "ライブプレビュー",
   "cmdViewMarkdownOpenReading": "閲覧ビュー",

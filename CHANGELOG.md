@@ -5,6 +5,9 @@ needs a `## <version>` section here, or its build fails.
 
 ## Unreleased
 
+- Ctrl+wheel and a pinch over the editor zoom the code's font, and only it: a notch of the wheel steps it 10%, as ArcMD does.
+- Zooming the code's font out keeps the editor's scroll bar at the right of the view, rather than letting it drift.
+- **View → Toggle Live Preview / Reading View** switches a Markdown tab between Live Preview and the Reading view; bind `view.toggleLiveReading` in `keybindings.json` to give it a shortcut.
 - Review comment cards and the editor's edge as text scrolls sideways take the theme's shadow, lighter on light windows.
 - Issue and pull request tabs show their shapes while GitHub is read, and a signed-out gh offers **Sign In…**.
 - Settings menus, toasts and switches cast the editor's shadows, and the Claude theme outlines the shortcut dialog.

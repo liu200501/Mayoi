@@ -223,6 +223,24 @@ func (a *app) toggleLivePreview() {
 	a.focusColumn()
 }
 
+// toggleLiveReading switches a Markdown editor between Live Preview and
+// the Reading view: from the source it opens Live Preview.
+func (a *app) toggleLiveReading() {
+	d := a.activeEditor()
+	if d == nil {
+		return
+	}
+	if a.asMarkdown(d.document); !isMarkdown(d.document) {
+		a.tell(note{message: locales.PreviewLiveNone(d.document.name())})
+		return
+	}
+	if d.preview != nil {
+		a.setMarkdownMode("live")
+	} else {
+		a.setMarkdownMode("reading")
+	}
+}
+
 // setMarkdownMode shows the editor shown as source, Live Preview or
 // Reading view.
 func (a *app) setMarkdownMode(mode string) {
